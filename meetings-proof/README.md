@@ -1,5 +1,7 @@
 # Meetings route measurement for OpenClaw [#236097](https://github.com/openclaw/openclaw/pull/236097)
 
+[Controlled Arabic and German repeat with baseline variation and timing tradeoffs](repeat.md)
+
 ## Built route acceptance rule
 
 Compare the PR with its merge base using the same 50 synthetic meetings served by an isolated Gateway. Chromium runs serially at 390 × 840 with 4× CPU throttling in English/New York, Arabic/Kuwait and German/Berlin. Each setting gets at least 20 alternating pairs. Each fresh browser context opens `/meetings` and uses Refresh once.
