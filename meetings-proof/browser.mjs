@@ -10,6 +10,7 @@ const samples = Number(process.env.MEETINGS_SAMPLES || 20);
 const origin = process.env.MEETINGS_ORIGIN;
 assert.match(origin, /^http:\/\/127\.0\.0\.1:[0-9]+$/);
 const output = join(dir, "observations.jsonl");
+const confirmGerman = process.env.MEETINGS_CONFIRM_GERMAN === "1";
 const settings = [
   ["en-US", "America/New_York"],
   ["ar-KW", "Asia/Kuwait"],
@@ -263,11 +264,17 @@ async function trial(version, locale, timezoneId, round) {
 try {
   await rm(standby, { recursive: true, force: true });
   await cp(join(dir, "B"), standby, { recursive: true });
+  let activeVersion = "A";
   for (let round = -1; round < samples; round++) {
     for (const [locale, timezoneId] of settings) {
-      for (const version of ["A", "B"]) {
+      if (confirmGerman && locale !== "de-DE") continue;
+      const order = confirmGerman && round >= 0 && round % 2 === 1 ? ["B", "A"] : ["A", "B"];
+      for (const version of order) {
+        if (version !== activeVersion) {
+          await swapBuilds();
+          activeVersion = version;
+        }
         await trial(version, locale, timezoneId, round);
-        await swapBuilds();
       }
     }
     console.log("Finished paired round", round);
