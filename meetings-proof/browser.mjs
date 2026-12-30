@@ -11,6 +11,8 @@ const origin = process.env.MEETINGS_ORIGIN;
 assert.match(origin, /^http:\/\/127\.0\.0\.1:[0-9]+$/);
 const output = join(dir, "observations.jsonl");
 const confirmGerman = process.env.MEETINGS_CONFIRM_GERMAN === "1";
+const repeat = process.env.MEETINGS_REPEAT === "1";
+assert(!(repeat && confirmGerman));
 const settings = [
   ["en-US", "America/New_York"],
   ["ar-KW", "Asia/Kuwait"],
@@ -268,7 +270,10 @@ try {
   for (let round = -1; round < samples; round++) {
     for (const [locale, timezoneId] of settings) {
       if (confirmGerman && locale !== "de-DE") continue;
-      const order = confirmGerman && round >= 0 && round % 2 === 1 ? ["B", "A"] : ["A", "B"];
+      if (repeat && locale === "en-US") continue;
+      let order = "AB";
+      if (round >= 0 && repeat) order = round % 2 === 0 ? "ABBA" : "BAAB";
+      if (round >= 0 && confirmGerman && round % 2 === 1) order = "BA";
       for (const version of order) {
         if (version !== activeVersion) {
           await swapBuilds();
